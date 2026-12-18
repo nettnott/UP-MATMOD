@@ -303,7 +303,7 @@ namespace UP_MATMOD.pages
                     if (i < _m - 1)
                     {
                         i++;
-                        plan[i, j] = 0; // нулевая базисная клетка
+                        plan[i, j] = 0;
                     }
                     else if (j < _n - 1)
                     {
