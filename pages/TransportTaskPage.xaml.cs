@@ -213,6 +213,7 @@ namespace UP_MATMOD.pages
             return true;
         }
 
+
         private void CheckBalance()
         {
             double sumSupply = _supply.Sum();
@@ -252,17 +253,12 @@ namespace UP_MATMOD.pages
             }
         }
 
-
         private double[,] NorthWestCorner()
         {
             double[,] plan = new double[_m, _n];
             for (int row = 0; row < _m; row++)
-            {
                 for (int col = 0; col < _n; col++)
-                {
                     plan[row, col] = FREE;
-                }
-            }
 
             double[] s = (double[])_supply.Clone();
             double[] d = (double[])_demand.Clone();
@@ -280,16 +276,8 @@ namespace UP_MATMOD.pages
 
                 if (rowDone && colDone)
                 {
-                    if (i < _m - 1)
-                    {
-                        i++;
-                        plan[i, j] = 0;
-                    }
-                    else if (j < _n - 1)
-                    {
-                        j++;
-                        plan[i, j] = 0;
-                    }
+                    if (i < _m - 1) { i++; plan[i, j] = 0; }
+                    else if (j < _n - 1) { j++; plan[i, j] = 0; }
                     else break;
                 }
                 else if (rowDone) i++;
@@ -370,7 +358,6 @@ namespace UP_MATMOD.pages
             }
         }
 
-
         private (double[,] plan, string steps) PotentialMethod(double[,] initialPlan)
         {
             string steps = "";
@@ -383,26 +370,26 @@ namespace UP_MATMOD.pages
                 iter++;
                 steps += $"\n--- Итерация {iter} ---\n";
 
-                // 1. Собираем базисные клетки (plan >= 0, т.е. не FREE)
+                // 1. Собираем базисные клетки (все, где plan >= 0)
                 var basis = new List<(int i, int j)>();
                 for (int i = 0; i < _m; i++)
                     for (int j = 0; j < _n; j++)
-                        if (plan[i, j] >= -EPS) // >= 0 с учётом погрешности
+                        if (plan[i, j] >= -EPS)
                             basis.Add((i, j));
 
-                // 2. Устраняем вырожденность: нужно ровно m+n-1 базисных клеток
+                // 2. Доводим базис до m+n-1 клеток
                 int required = _m + _n - 1;
-                if (basis.Count < required)
+                while (basis.Count < required)
                 {
-                    steps += $"Вырожденный план: {basis.Count} базисных из {required}. Добавляем нулевые.\n";
-                    while (basis.Count < required)
+                    bool added = false;
+                    for (int i = 0; i < _m && !added; i++)
                     {
-                        bool added = false;
-                        for (int i = 0; i < _m && !added; i++)
+                        for (int j = 0; j < _n && !added; j++)
                         {
-                            for (int j = 0; j < _n && !added; j++)
+                            if (plan[i, j] < -EPS)
                             {
-                                if (plan[i, j] < -EPS) // свободная клетка
+                                // Проверяем, не создаст ли клетка цикл
+                                if (!CreatesCycle(basis, i, j))
                                 {
                                     plan[i, j] = 0;
                                     basis.Add((i, j));
@@ -410,11 +397,11 @@ namespace UP_MATMOD.pages
                                 }
                             }
                         }
-                        if (!added) break;
                     }
+                    if (!added) break;
                 }
 
-                // 3. Считаем потенциалы: u[i] + v[j] = costs[i,j] для базисных клеток
+                // 3. Считаем потенциалы через BFS
                 double[] u = new double[_m];
                 double[] v = new double[_n];
                 bool[] uSet = new bool[_m];
@@ -449,7 +436,7 @@ namespace UP_MATMOD.pages
                 steps += "Потенциалы u: [" + string.Join(", ", u.Select(x => x.ToString("F2"))) + "]\n";
                 steps += "Потенциалы v: [" + string.Join(", ", v.Select(x => x.ToString("F2"))) + "]\n";
 
-                // 4. Проверяем оптимальность для СВОБОДНЫХ клеток
+                // 4. Ищем самую отрицательную оценку среди свободных клеток
                 double minDelta = 0;
                 int bestI = -1, bestJ = -1;
 
@@ -457,7 +444,7 @@ namespace UP_MATMOD.pages
                 {
                     for (int j = 0; j < _n; j++)
                     {
-                        if (plan[i, j] < -EPS) // только свободные клетки
+                        if (plan[i, j] < -EPS)
                         {
                             double delta = _costs[i, j] - u[i] - v[j];
                             if (delta < minDelta - EPS)
@@ -478,8 +465,8 @@ namespace UP_MATMOD.pages
 
                 steps += $"Вводим клетку ({bestI + 1},{bestJ + 1}) с Δ={minDelta:F2}\n";
 
-                // 5. Строим цикл
-                var cycle = BuildCycle(plan, bestI, bestJ);
+                // 5. Строим цикл через поиск пути в дереве базиса
+                var cycle = BuildCycleSimple(basis, bestI, bestJ);
                 if (cycle == null)
                 {
                     steps += "Не удалось построить цикл!\n";
@@ -488,43 +475,40 @@ namespace UP_MATMOD.pages
 
                 steps += "Цикл: " + string.Join(" -> ", cycle.Select(c => $"({c.i + 1},{c.j + 1})")) + "\n";
 
-                // 6. Находим min в "-" клетках (нечётные индексы: 1, 3, 5...)
-                double minVal = double.MaxValue;
+                // 6. Находим θ = минимум по "-" клеткам (нечётные позиции: 1, 3, 5...)
+                double theta = double.MaxValue;
+                int leaveIdx = -1;
                 for (int k = 1; k < cycle.Count; k += 2)
                 {
                     var (ci, cj) = cycle[k];
-                    if (plan[ci, cj] < minVal)
-                        minVal = plan[ci, cj];
+                    if (plan[ci, cj] < theta)
+                    {
+                        theta = plan[ci, cj];
+                        leaveIdx = k;
+                    }
                 }
 
-                steps += $"Сдвиг θ = {minVal:F2}\n";
+                steps += $"Сдвиг θ = {theta:F2}\n";
 
-                // 7. Перераспределяем
+                // 7. Перераспределяем: чётные позиции (+), нечётные (-)
                 for (int k = 0; k < cycle.Count; k++)
                 {
                     var (ci, cj) = cycle[k];
                     if (k % 2 == 0)
-                        plan[ci, cj] += minVal;
+                        plan[ci, cj] += theta;
                     else
-                        plan[ci, cj] -= minVal;
+                        plan[ci, cj] -= theta;
                 }
 
-                // Клетка, ставшая нулевой в "-" позиции, становится свободной (FREE)
-                // чтобы количество базисных клеток оставалось m+n-1
-                bool removedOne = false;
-                for (int k = 1; k < cycle.Count; k += 2)
+                // 8. Вышедшая клетка становится свободной
+                if (leaveIdx >= 0)
                 {
-                    var (ci, cj) = cycle[k];
-                    if (!removedOne && plan[ci, cj] < EPS)
-                    {
-                        plan[ci, cj] = FREE;
-                        removedOne = true;
-                        break;
-                    }
+                    var (li, lj) = cycle[leaveIdx];
+                    plan[li, lj] = FREE;
                 }
             }
 
-            // Заменяем оставшиеся FREE на 0 для чистого вывода
+            // Заменяем оставшиеся FREE на 0
             for (int i = 0; i < _m; i++)
                 for (int j = 0; j < _n; j++)
                     if (plan[i, j] < -EPS)
@@ -533,76 +517,182 @@ namespace UP_MATMOD.pages
             return (plan, steps);
         }
 
-        private List<(int i, int j)> BuildCycle(double[,] plan, int startI, int startJ)
+        // Проверяет, создаст ли добавление клетки (row, col) цикл в базисе
+        private bool CreatesCycle(List<(int i, int j)> basis, int row, int col)
         {
-            var cycle = new List<(int i, int j)> { (startI, startJ) };
-            var visited = new HashSet<(int, int)> { (startI, startJ) };
+            // Строим граф: вершины - строки (0..m-1) и столбцы (m..m+n-1)
+            // Рёбра - базисные клетки
+            int total = _m + _n;
+            var adj = new List<int>[total];
+            for (int t = 0; t < total; t++)
+                adj[t] = new List<int>();
 
-            // Пробуем начать движение по строке и по столбцу
-            if (FindCycle(plan, cycle, visited, startI, startJ, 0))
-                return cycle;
+            foreach (var (i, j) in basis)
+            {
+                adj[i].Add(_m + j);
+                adj[_m + j].Add(i);
+            }
 
-            cycle.Clear();
-            cycle.Add((startI, startJ));
-            visited.Clear();
-            visited.Add((startI, startJ));
+            // BFS от row до (_m + col)
+            var visited = new bool[total];
+            var queue = new Queue<int>();
+            queue.Enqueue(row);
+            visited[row] = true;
 
-            if (FindCycle(plan, cycle, visited, startI, startJ, 1))
-                return cycle;
+            while (queue.Count > 0)
+            {
+                int node = queue.Dequeue();
+                if (node == _m + col)
+                    return true; // Путь найден - будет цикл
 
-            return null;
+                foreach (int neighbor in adj[node])
+                {
+                    if (!visited[neighbor])
+                    {
+                        visited[neighbor] = true;
+                        queue.Enqueue(neighbor);
+                    }
+                }
+            }
+
+            return false; // Пути нет - цикла не будет
         }
 
-        private bool FindCycle(double[,] plan, List<(int i, int j)> cycle,
-            HashSet<(int, int)> visited, int startI, int startJ, int direction)
+        // Строит цикл через поиск пути в дереве базиса
+        private List<(int i, int j)> BuildCycleSimple(List<(int i, int j)> basis, int startI, int startJ)
         {
-            var last = cycle[cycle.Count - 1];
+            // Цикл: (startI, startJ) -> путь в базисе от startI до startJ -> (startI, startJ)
+            // Ищем путь в двудольном графе от вершины startI до вершины (_m + startJ)
 
-            // Замыкание цикла: вернулись в стартовую клетку
-            if (cycle.Count >= 4 && cycle.Count % 2 == 0)
+            int total = _m + _n;
+            var adj = new List<(int node, int bi, int bj)>[total];
+            for (int t = 0; t < total; t++)
+                adj[t] = new List<(int, int, int)>();
+
+            foreach (var (i, j) in basis)
             {
-                if (direction == 0 && last.i == startI) return true;
-                if (direction == 1 && last.j == startJ) return true;
+                adj[i].Add((_m + j, i, j));
+                adj[_m + j].Add((i, i, j));
             }
 
-            foreach (int idx in GetBasisIndices(plan, last.i, last.j, direction))
+            // BFS от startI до (_m + startJ)
+            var parent = new (int node, int bi, int bj)?[total];
+            var visited = new bool[total];
+            var queue = new Queue<int>();
+            queue.Enqueue(startI);
+            visited[startI] = true;
+
+            int target = _m + startJ;
+
+            while (queue.Count > 0)
             {
-                int ni, nj;
-                if (direction == 0) { ni = last.i; nj = idx; }
-                else { ni = idx; nj = last.j; }
+                int node = queue.Dequeue();
+                if (node == target)
+                    break;
 
-                if (visited.Contains((ni, nj))) continue;
-
-                cycle.Add((ni, nj));
-                visited.Add((ni, nj));
-
-                if (FindCycle(plan, cycle, visited, startI, startJ, 1 - direction))
-                    return true;
-
-                cycle.RemoveAt(cycle.Count - 1);
-                visited.Remove((ni, nj));
+                foreach (var (neighbor, bi, bj) in adj[node])
+                {
+                    if (!visited[neighbor])
+                    {
+                        visited[neighbor] = true;
+                        parent[neighbor] = (node, bi, bj);
+                        queue.Enqueue(neighbor);
+                    }
+                }
             }
 
+            if (!visited[target])
+                return null;
+
+            // Восстанавливаем путь
+            var path = new List<(int i, int j)>();
+            int current = target;
+            while (current != startI)
+            {
+                var p = parent[current].Value;
+                path.Add((p.bi, p.bj));
+                current = p.node;
+            }
+            path.Reverse();
+
+            // Цикл: начинаем с (startI, startJ), затем путь
+            var cycle = new List<(int i, int j)> { (startI, startJ) };
+            cycle.AddRange(path);
+
+            return cycle;
+        }
+        // Связаны ли вершина-строка i и вершина-столбец j через базисные клетки?
+        // Если да — добавление клетки (i,j) создаст цикл.
+        private bool AreConnected(List<(int i, int j)> basis, int row, int col)
+        {
+            int total = _m + _n;
+            var adj = new List<int>[total];
+            for (int t = 0; t < total; t++) adj[t] = new List<int>();
+            foreach (var (i, j) in basis)
+            {
+                adj[i].Add(_m + j);
+                adj[_m + j].Add(i);
+            }
+
+            var seen = new bool[total];
+            var q = new Queue<int>();
+            q.Enqueue(row);
+            seen[row] = true;
+            int target = _m + col;
+            while (q.Count > 0)
+            {
+                int node = q.Dequeue();
+                if (node == target) return true;
+                foreach (int nb in adj[node])
+                    if (!seen[nb]) { seen[nb] = true; q.Enqueue(nb); }
+            }
             return false;
         }
 
-        // Возвращает индексы базисных клеток в той же строке/столбце
-        private List<int> GetBasisIndices(double[,] plan, int row, int col, int direction)
+        // Единственный путь в дереве базиса от строки row до столбца col (цепочка клеток)
+        private List<(int i, int j)> FindBasisPath(List<(int i, int j)> basis, int row, int col)
         {
-            var result = new List<int>();
-            if (direction == 0)
+            int total = _m + _n;
+            var adj = new List<(int nb, int bi, int bj)>[total];
+            for (int t = 0; t < total; t++) adj[t] = new List<(int, int, int)>();
+            foreach (var (i, j) in basis)
             {
-                for (int j = 0; j < _n; j++)
-                    if (j != col && plan[row, j] >= -EPS)
-                        result.Add(j);
+                adj[i].Add((_m + j, i, j));
+                adj[_m + j].Add((i, i, j));
             }
-            else
+
+            var parent = new (int node, int bi, int bj)?[total];
+            var seen = new bool[total];
+            var q = new Queue<int>();
+            q.Enqueue(row);
+            seen[row] = true;
+            int target = _m + col;
+
+            while (q.Count > 0)
             {
-                for (int i = 0; i < _m; i++)
-                    if (i != row && plan[i, col] >= -EPS)
-                        result.Add(i);
+                int node = q.Dequeue();
+                if (node == target) break;
+                foreach (var (nb, bi, bj) in adj[node])
+                    if (!seen[nb])
+                    {
+                        seen[nb] = true;
+                        parent[nb] = (node, bi, bj);
+                        q.Enqueue(nb);
+                    }
             }
-            return result;
+
+            if (!seen[target]) return null;
+
+            var cells = new List<(int i, int j)>();
+            int cur = target;
+            while (cur != row)
+            {
+                var p = parent[cur].Value;
+                cells.Add((p.bi, p.bj));
+                cur = p.node;
+            }
+            cells.Reverse();
+            return cells;
         }
 
         private void BtnCalculate_Click(object sender, RoutedEventArgs e)
@@ -648,7 +738,6 @@ namespace UP_MATMOD.pages
             else
             {
                 finalPlan = initialPlan;
-                // Заменяем FREE на 0 для отображения
                 for (int i = 0; i < _m; i++)
                     for (int j = 0; j < _n; j++)
                         if (finalPlan[i, j] < -EPS)
@@ -670,13 +759,9 @@ namespace UP_MATMOD.pages
             resultText += "План перевозок:\n";
 
             for (int i = 0; i < _m; i++)
-            {
                 for (int j = 0; j < _n; j++)
-                {
                     if (finalPlan[i, j] > EPS)
                         resultText += $"  A{i + 1} → B{j + 1}: {finalPlan[i, j]:F1} (стоимость {_costs[i, j]:F1})\n";
-                }
-            }
 
             TbResult.Text = resultText;
             TbSteps.Text = steps;
@@ -915,6 +1000,5 @@ namespace UP_MATMOD.pages
                     "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
-
     }
 }

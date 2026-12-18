@@ -20,28 +20,21 @@
                 <ComboBoxItem Content="Максимизация"/>
                 <ComboBoxItem Content="Минимизация"/>
             </ComboBox>
-            <Button Content="Создать таблицу" Click="BtnCreate_Click"
-                    Background="#722F37" Foreground="White" FontWeight="Bold"
-                    BorderThickness="0" Padding="12,6"/>
+            <Button Content="Создать таблицу" Click="BtnCreate_Click" Background="#722F37" Foreground="White" FontWeight="Bold" BorderThickness="0" Padding="12,6"/>
         </StackPanel>
 
         <Grid x:Name="InputGrid" Grid.Row="1" Margin="0,0,0,10"/>
 
         <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,10">
-            <Button Content="Решить" Click="BtnSolve_Click" Width="110" Height="32" Margin="0,0,10,0"
-                    Background="#2E7D32" Foreground="White" FontWeight="Bold" BorderThickness="0"/>
-            <Button Content="Очистить" Click="BtnClear_Click" Width="110" Height="32" Margin="0,0,10,0"
-                    Background="#A52A2A" Foreground="White" FontWeight="Bold" BorderThickness="0"/>
-            <Button Content="Выгрузить в Excel" Click="BtnExport_Click" Width="150" Height="32" Margin="0,0,10,0"
-                    Background="#722F37" Foreground="White" FontWeight="Bold" BorderThickness="0"/>
-            <Button Content="Загрузить из Excel" Click="BtnImport_Click" Width="150" Height="32"
-                    Background="#722F37" Foreground="White" FontWeight="Bold" BorderThickness="0"/>
+            <Button Content="Решить" Click="BtnSolve_Click" Width="110" Height="32" Margin="0,0,10,0" Background="#2E7D32" Foreground="White" FontWeight="Bold" BorderThickness="0"/>
+            <Button Content="Очистить" Click="BtnClear_Click" Width="110" Height="32" Margin="0,0,10,0" Background="#A52A2A" Foreground="White" FontWeight="Bold" BorderThickness="0"/>
+            <Button Content="Выгрузить в Excel" Click="BtnExport_Click" Width="150" Height="32" Margin="0,0,10,0" Background="#722F37" Foreground="White" FontWeight="Bold" BorderThickness="0"/>
+            <Button Content="Загрузить из Excel" Click="BtnImport_Click" Width="150" Height="32" Background="#722F37" Foreground="White" FontWeight="Bold" BorderThickness="0"/>
         </StackPanel>
 
         <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto">
             <StackPanel>
-                <TextBlock x:Name="TbAnswer" FontWeight="Bold" TextWrapping="Wrap"
-                           Foreground="#722F37" Margin="0,5"/>
+                <TextBlock x:Name="TbAnswer" FontWeight="Bold" TextWrapping="Wrap" Foreground="#722F37" Margin="0,5"/>
                 <StackPanel x:Name="TablesPanel"/>
             </StackPanel>
         </ScrollViewer>
