@@ -15,5 +15,10 @@ namespace UP_MATMOD
         {
             MainFrame.Navigate(new TransportTaskPage());
         }
+
+        private void BtnSimplex_Click(object sender, RoutedEventArgs e)
+        {
+            MainFrame.Navigate(new SimplexPage());
+        }
     }
 }

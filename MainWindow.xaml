@@ -9,20 +9,16 @@
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
-        <!-- Боковая панель -->
         <Border Grid.Column="0" Background="#722F37">
             <StackPanel VerticalAlignment="Top">
-                <TextBlock Text="Мат. моделирование" Foreground="White" FontSize="16" FontWeight="Bold"
-                           HorizontalAlignment="Center" Margin="0,20,0,20" TextWrapping="Wrap" TextAlignment="Center"/>
+                <TextBlock Text="Мат. моделирование" Foreground="White" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,20,0,20" TextWrapping="Wrap" TextAlignment="Center"/>
 
-                <Button Content="Транспортная задача" Width="200" Height="45" Margin="0,5"
-                        Click="BtnTransport_Click"
-                        ToolTip="Решение транспортной задачи (СЗУ, мин. элементы, потенциалы)"
-                        Background="#A52A2A" Foreground="White" FontWeight="Bold" BorderThickness="0"/>
+                <Button Content="Транспортная задача" Width="200" Height="45" Margin="0,5" Click="BtnTransport_Click" ToolTip="Решение транспортной задачи (СЗУ, мин. элементы, потенциалы)" Background="#A52A2A" Foreground="White" FontWeight="Bold" BorderThickness="0"/>
+
+                <Button Content="Симплекс-метод" Width="200" Height="45" Margin="0,5" Click="BtnSimplex_Click" ToolTip="Решение ЗЛП симплексным методом" Background="#A52A2A" Foreground="White" FontWeight="Bold" BorderThickness="0"/>
             </StackPanel>
         </Border>
 
-        <!-- Контент -->
         <Frame x:Name="MainFrame" Grid.Column="1" NavigationUIVisibility="Hidden" Background="Transparent"/>
     </Grid>
 </Window>

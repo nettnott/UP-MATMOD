@@ -24,7 +24,6 @@ namespace UP_MATMOD.pages
         private TextBox[] _supplyBoxes;
         private TextBox[] _demandBoxes;
 
-        // Маркер свободной клетки (не базисной)
         private const double FREE = -1.0;
         private const double EPS = 1e-6;
 
@@ -32,8 +31,6 @@ namespace UP_MATMOD.pages
         {
             InitializeComponent();
         }
-
-        #region Создание таблицы
 
         private void BtnCreate_Click(object sender, RoutedEventArgs e)
         {
@@ -130,10 +127,6 @@ namespace UP_MATMOD.pages
             return tb;
         }
 
-        #endregion
-
-        #region Навигация стрелками
-
         private void TextBox_PreviewKeyDown(object sender, KeyEventArgs e)
         {
             if (!(sender is TextBox current)) return;
@@ -181,10 +174,6 @@ namespace UP_MATMOD.pages
             return null;
         }
 
-        #endregion
-
-        #region Чтение данных
-
         private bool ReadData()
         {
             _costs = new double[_m, _n];
@@ -223,10 +212,6 @@ namespace UP_MATMOD.pages
 
             return true;
         }
-
-        #endregion
-
-        #region Сбалансированность
 
         private void CheckBalance()
         {
@@ -267,13 +252,9 @@ namespace UP_MATMOD.pages
             }
         }
 
-        #endregion
-
-        #region Метод северо-западного угла
 
         private double[,] NorthWestCorner()
         {
-            // Инициализируем ВСЕ клетки как свободные (-1)
             double[,] plan = new double[_m, _n];
             for (int row = 0; row < _m; row++)
             {
@@ -290,7 +271,7 @@ namespace UP_MATMOD.pages
             while (i < _m && j < _n)
             {
                 double x = Math.Min(s[i], d[j]);
-                plan[i, j] = x; // базисная клетка
+                plan[i, j] = x;
                 s[i] -= x;
                 d[j] -= x;
 
@@ -299,7 +280,6 @@ namespace UP_MATMOD.pages
 
                 if (rowDone && colDone)
                 {
-                    // Вырожденность: обнуляются и строка, и столбец
                     if (i < _m - 1)
                     {
                         i++;
@@ -318,9 +298,6 @@ namespace UP_MATMOD.pages
 
             return plan;
         }
-        #endregion
-
-        #region Метод минимальных элементов
 
         private double[,] MinCostMethod()
         {
@@ -393,9 +370,6 @@ namespace UP_MATMOD.pages
             }
         }
 
-        #endregion
-
-        #region Метод потенциалов
 
         private (double[,] plan, string steps) PotentialMethod(double[,] initialPlan)
         {
@@ -559,10 +533,6 @@ namespace UP_MATMOD.pages
             return (plan, steps);
         }
 
-        #endregion
-
-        #region Построение цикла
-
         private List<(int i, int j)> BuildCycle(double[,] plan, int startI, int startJ)
         {
             var cycle = new List<(int i, int j)> { (startI, startJ) };
@@ -634,10 +604,6 @@ namespace UP_MATMOD.pages
             }
             return result;
         }
-
-        #endregion
-
-        #region Расчёт
 
         private void BtnCalculate_Click(object sender, RoutedEventArgs e)
         {
@@ -716,10 +682,6 @@ namespace UP_MATMOD.pages
             TbSteps.Text = steps;
         }
 
-        #endregion
-
-        #region Очистка
-
         private void BtnClear_Click(object sender, RoutedEventArgs e)
         {
             TBM.Text = "";
@@ -739,10 +701,6 @@ namespace UP_MATMOD.pages
             _supplyBoxes = null;
             _demandBoxes = null;
         }
-
-        #endregion
-
-        #region Экспорт в Excel
 
         private void BtnExport_Click(object sender, RoutedEventArgs e)
         {
@@ -831,10 +789,6 @@ namespace UP_MATMOD.pages
                     MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
-
-        #endregion
-
-        #region Импорт из Excel
 
         private void BtnImport_Click(object sender, RoutedEventArgs e)
         {
@@ -962,6 +916,5 @@ namespace UP_MATMOD.pages
             }
         }
 
-        #endregion
     }
 }
