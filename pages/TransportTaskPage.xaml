@@ -1,0 +1,74 @@
+﻿<Page x:Class="UP_MATMOD.pages.TransportTaskPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Title="Транспортная задача" Background="#FAF0F0">
+    <Grid Margin="15">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Параметры -->
+        <GroupBox Grid.Row="0" Header="Параметры задачи" Margin="0,0,0,10" Foreground="#722F37" FontWeight="Bold">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                <Label Content="Поставщиков (m):" VerticalAlignment="Center"/>
+                <TextBox x:Name="TBM" Width="60" Height="28" Margin="5"
+                         ToolTip="Количество пунктов отправления"/>
+                <Label Content="Потребителей (n):" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                <TextBox x:Name="TBN" Width="60" Height="28" Margin="5"
+                         ToolTip="Количество пунктов назначения"/>
+                <Button Content="Создать таблицу" Width="150" Height="30" Margin="15,0,0,0"
+                        Click="BtnCreate_Click" Background="#A52A2A" Foreground="White" FontWeight="Bold"
+                        BorderThickness="0"
+                        ToolTip="Создать матрицу заданного размера"/>
+            </StackPanel>
+        </GroupBox>
+
+        <!-- Метод и кнопки -->
+        <GroupBox Grid.Row="1" Header="Метод решения" Margin="0,0,0,10" Foreground="#722F37" FontWeight="Bold">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                <RadioButton x:Name="RbNorthWest" Content="Северо-западный угол" IsChecked="True" Margin="10"
+                             ToolTip="Метод северо-западного угла"/>
+                <RadioButton x:Name="RbMinCost" Content="Минимальные элементы" Margin="10"
+                             ToolTip="Метод наименьшей стоимости"/>
+                <RadioButton x:Name="RbPotential" Content="Метод потенциалов" Margin="10"
+                             ToolTip="Оптимизация методом потенциалов"/>
+                <Button Content="Рассчитать" Width="120" Height="30" Margin="20,0,0,0"
+                        Click="BtnCalculate_Click" Background="#722F37" Foreground="White" FontWeight="Bold"
+                        BorderThickness="0"
+                        ToolTip="Выполнить расчет по выбранному методу"/>
+                <Button Content="Очистить всё" Width="120" Height="30" Margin="10,0,0,0"
+                        Click="BtnClear_Click" Background="#C08080" Foreground="White" FontWeight="Bold"
+                        BorderThickness="0"
+                        ToolTip="Очистить все поля"/>
+                <Button Content="Экспорт в Excel" Width="140" Height="30" Margin="10,0,0,0"
+                        Click="BtnExport_Click" Background="#A52A2A" Foreground="White" FontWeight="Bold"
+                        BorderThickness="0"
+                        ToolTip="Сохранить результаты в Excel (.xlsx)"/>
+                <Button Content="Импорт из Excel" Width="140" Height="30" Margin="10,0,0,0"
+        Click="BtnImport_Click" Background="#722F37" Foreground="White" FontWeight="Bold"
+        BorderThickness="0"
+        ToolTip="Загрузить задачу из файла Excel (.xlsx)"/>
+            </StackPanel>
+        </GroupBox>
+
+        <!-- Матрица -->
+        <GroupBox Grid.Row="2" Header="Матрица стоимостей, запасы и потребности" Margin="0,0,0,10" Foreground="#722F37" FontWeight="Bold">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
+                <Grid x:Name="MatrixGrid" Margin="10"/>
+            </ScrollViewer>
+        </GroupBox>
+
+        <!-- Результаты -->
+        <GroupBox Grid.Row="3" Header="Результаты" Margin="0,0,0,10" Foreground="#722F37" FontWeight="Bold">
+            <StackPanel>
+                <TextBlock x:Name="TbResult" FontSize="14" TextWrapping="Wrap" Margin="5" Foreground="#4A1A1A"/>
+                <TextBlock x:Name="TbSteps" FontSize="12" TextWrapping="Wrap" Margin="5"
+                           Foreground="#722F37" MaxHeight="150"
+                           ScrollViewer.VerticalScrollBarVisibility="Auto"/>
+            </StackPanel>
+        </GroupBox>
+    </Grid>
+</Page>

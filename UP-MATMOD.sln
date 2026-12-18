@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36717.8 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UP-MATMOD", "UP-MATMOD.csproj", "{623D92ED-472B-4707-815C-BBEE662394AD}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{623D92ED-472B-4707-815C-BBEE662394AD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{623D92ED-472B-4707-815C-BBEE662394AD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{623D92ED-472B-4707-815C-BBEE662394AD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{623D92ED-472B-4707-815C-BBEE662394AD}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {7AC7FF9B-F0FC-4290-BC11-DF9CDD3A1F7D}
+	EndGlobalSection
+EndGlobal
