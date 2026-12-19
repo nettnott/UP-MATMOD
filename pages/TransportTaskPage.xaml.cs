@@ -508,7 +508,6 @@ namespace UP_MATMOD.pages
                 }
             }
 
-            // Заменяем оставшиеся FREE на 0
             for (int i = 0; i < _m; i++)
                 for (int j = 0; j < _n; j++)
                     if (plan[i, j] < -EPS)
@@ -517,11 +516,9 @@ namespace UP_MATMOD.pages
             return (plan, steps);
         }
 
-        // Проверяет, создаст ли добавление клетки (row, col) цикл в базисе
         private bool CreatesCycle(List<(int i, int j)> basis, int row, int col)
         {
-            // Строим граф: вершины - строки (0..m-1) и столбцы (m..m+n-1)
-            // Рёбра - базисные клетки
+
             int total = _m + _n;
             var adj = new List<int>[total];
             for (int t = 0; t < total; t++)
@@ -533,7 +530,6 @@ namespace UP_MATMOD.pages
                 adj[_m + j].Add(i);
             }
 
-            // BFS от row до (_m + col)
             var visited = new bool[total];
             var queue = new Queue<int>();
             queue.Enqueue(row);
@@ -555,14 +551,11 @@ namespace UP_MATMOD.pages
                 }
             }
 
-            return false; // Пути нет - цикла не будет
+            return false; 
         }
 
-        // Строит цикл через поиск пути в дереве базиса
         private List<(int i, int j)> BuildCycleSimple(List<(int i, int j)> basis, int startI, int startJ)
         {
-            // Цикл: (startI, startJ) -> путь в базисе от startI до startJ -> (startI, startJ)
-            // Ищем путь в двудольном графе от вершины startI до вершины (_m + startJ)
 
             int total = _m + _n;
             var adj = new List<(int node, int bi, int bj)>[total];
@@ -575,7 +568,6 @@ namespace UP_MATMOD.pages
                 adj[_m + j].Add((i, i, j));
             }
 
-            // BFS от startI до (_m + startJ)
             var parent = new (int node, int bi, int bj)?[total];
             var visited = new bool[total];
             var queue = new Queue<int>();
@@ -604,7 +596,6 @@ namespace UP_MATMOD.pages
             if (!visited[target])
                 return null;
 
-            // Восстанавливаем путь
             var path = new List<(int i, int j)>();
             int current = target;
             while (current != startI)
@@ -615,14 +606,12 @@ namespace UP_MATMOD.pages
             }
             path.Reverse();
 
-            // Цикл: начинаем с (startI, startJ), затем путь
             var cycle = new List<(int i, int j)> { (startI, startJ) };
             cycle.AddRange(path);
 
             return cycle;
         }
-        // Связаны ли вершина-строка i и вершина-столбец j через базисные клетки?
-        // Если да — добавление клетки (i,j) создаст цикл.
+
         private bool AreConnected(List<(int i, int j)> basis, int row, int col)
         {
             int total = _m + _n;
@@ -649,7 +638,6 @@ namespace UP_MATMOD.pages
             return false;
         }
 
-        // Единственный путь в дереве базиса от строки row до столбца col (цепочка клеток)
         private List<(int i, int j)> FindBasisPath(List<(int i, int j)> basis, int row, int col)
         {
             int total = _m + _n;
